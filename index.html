@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis cefaleas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFF4F7;--surface:#FFFFFF;--soft:#FDE6EE;--soft-2:#F8C6D7;--mid:#EE8DAE;--rose:#DE4F7C;--rose-d:#B03462;
+  --text:#4A1D33;--text-2:#8B5A70;--text-3:#B993A4;--line:#F2D4DF;
+  --aura:#7D70D6;--aura-bg:#EFECFC;--on-rose:#FFFFFF;--on-mid:#4A1D33;--shade:rgba(74,29,51,.38);
+  --serif:'Fraunces',Georgia,'Times New Roman',serif;
+  --sans:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1C1216;--surface:#281A20;--soft:#3A2230;--soft-2:#5B2C43;--mid:#8E3A61;--rose:#F07EA2;--rose-d:#F7A6C0;
+    --text:#FBE9F0;--text-2:#D3A9BB;--text-3:#9C7486;--line:#3E2733;
+    --aura:#AFA6F0;--aura-bg:#2E2944;--on-rose:#2A0F1B;--on-mid:#FBE9F0;--shade:rgba(0,0,0,.55);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1C1216;--surface:#281A20;--soft:#3A2230;--soft-2:#5B2C43;--mid:#8E3A61;--rose:#F07EA2;--rose-d:#F7A6C0;
+  --text:#FBE9F0;--text-2:#D3A9BB;--text-3:#9C7486;--line:#3E2733;
+  --aura:#AFA6F0;--aura-bg:#2E2944;--on-rose:#2A0F1B;--on-mid:#FBE9F0;--shade:rgba(0,0,0,.55);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.app{max-width:520px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom,0px))}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:14px 0 8px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:48px;height:42px;flex:none}
+.brand h1{font-family:var(--serif);font-size:23px;font-weight:700;margin:0;line-height:1.1;letter-spacing:-.01em}
+.brand p{margin:1px 0 0;font-size:13px;color:var(--text-2)}
+.monthbar{display:flex;align-items:center;justify-content:space-between;margin:12px 0 2px}
+.monthbar h2{font-family:var(--serif);font-weight:600;font-size:24px;margin:0}
+.iconbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--rose-d);padding:0}
+.iconbtn svg{width:18px;height:18px}
+
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:12px;font-weight:800;color:var(--text-3);margin:10px 0 5px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day{aspect-ratio:1/1.14;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:5px 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:14px;font-weight:800;color:var(--text)}
+.day:disabled{opacity:.38;cursor:default}
+.day.today{outline:2px solid var(--rose-d);outline-offset:1px}
+.day.i1{background:var(--soft-2);border-color:var(--soft-2)}
+.day.i2{background:var(--mid);border-color:var(--mid);color:var(--on-mid)}
+.day.i3{background:var(--rose);border-color:var(--rose);color:var(--on-rose)}
+.stars{font-size:10px;letter-spacing:-1px;line-height:1;color:var(--rose-d);min-height:10px}
+.day.i2 .stars,.day.i3 .stars{color:inherit}
+.marks{display:flex;gap:3px;align-items:center;height:10px}
+.adot{width:7px;height:7px;border-radius:50%;background:var(--aura)}
+.day.i3 .adot{box-shadow:0 0 0 1.5px var(--on-rose)}
+.marks svg{width:11px;height:11px}
+.blank{aspect-ratio:1/1.14}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:16px 2px 0;font-size:13px;color:var(--text-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:4px}
+.hint{margin:14px 2px 0;font-size:13px;color:var(--text-3)}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.stat b{display:block;font-family:var(--serif);font-size:32px;font-weight:600;line-height:1.05;color:var(--rose-d)}
+.stat span{font-size:13px;color:var(--text-2);font-weight:700}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:12px}
+.card h3{margin:0 0 10px;font-size:15px;font-weight:800}
+.card p{margin:0 0 10px;color:var(--text-2);font-size:14px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--soft)}
+.barleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13px;color:var(--text-2)}
+.barleg span{display:inline-flex;align-items:center;gap:6px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.row:first-of-type{border-top:0;padding-top:0}
+.row .l{font-weight:700}
+.row .r{color:var(--text-2);text-align:right}
+.empty{color:var(--text-3)!important;font-size:14px;margin:0!important}
+.year{display:grid;grid-template-columns:20px repeat(12,minmax(0,1fr));gap:2px;font-size:10px}
+.year .h{text-align:center;font-weight:800;color:var(--text-3);padding-bottom:2px}
+.year .dl{color:var(--text-3);text-align:right;padding-right:3px;line-height:12px;font-weight:700}
+.yc{height:12px;border-radius:3px;background:var(--soft);border:0;padding:0}
+.yc.i1{background:var(--soft-2)}
+.yc.i2{background:var(--mid)}
+.yc.i3{background:var(--rose)}
+.yc.na{background:transparent}
+.yc:disabled{cursor:default}
+
+.btn{min-height:46px;border-radius:14px;border:0;padding:0 18px;font-weight:800;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn svg{width:18px;height:18px}
+.btn-main{background:var(--rose);color:var(--on-rose)}
+.btn-ghost{background:var(--soft);color:var(--rose-d)}
+.btn-wide{width:100%;margin-top:14px}
+input.txt,textarea.txt{font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:9px 12px}
+input.txt:focus,textarea.txt:focus{outline:none;border-color:var(--rose)}
+textarea.txt{width:100%;min-height:84px;resize:vertical;display:block}
+.err{color:var(--rose-d);font-size:13px;font-weight:800;margin:8px 0 0}
+.err[hidden],.okmsg[hidden]{display:none}
+.okmsg{color:var(--text-2);font-size:13px;font-weight:700;margin:8px 0 0}
+
+.overlay{position:fixed;inset:0;z-index:50;background:var(--shade);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.open{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:520px;max-height:92vh;max-height:92dvh;background:var(--surface);border-radius:24px 24px 0 0;display:flex;flex-direction:column;transform:translateY(28px);transition:transform .25s ease-out}
+.overlay.open .sheet{transform:none}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.sheet-head h2{font-family:var(--serif);font-size:21px;margin:0;font-weight:600}
+.sheet-body{overflow-y:auto;padding:4px 18px 18px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sheet-foot{display:flex;gap:10px;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.sheet-foot .btn-main{flex:1}
+.field{padding:14px 0 6px}
+.field+.field{border-top:1px dashed var(--line)}
+.field h3{margin:0 0 9px;font-size:14.5px;font-weight:800}
+.field h3 small{font-weight:600;color:var(--text-3);font-size:12.5px;margin-left:4px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{min-height:38px;padding:6px 13px;border-radius:19px;border:1.5px solid var(--soft-2);background:var(--surface);color:var(--rose-d);font-size:14px;font-weight:700}
+.chip[aria-pressed="true"]{background:var(--rose);border-color:var(--rose);color:var(--on-rose)}
+.chip.aura{border-color:var(--aura);color:var(--aura)}
+.chip.aura[aria-pressed="true"]{background:var(--aura);border-color:var(--aura);color:var(--surface)}
+.chip .st{letter-spacing:-1px;margin-right:5px}
+.sub{margin-top:10px;padding:12px;border-radius:14px;background:var(--aura-bg)}
+.sub[hidden],.med-det[hidden]{display:none}
+.inline{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;color:var(--text-2);font-weight:700}
+.med{border:1.5px solid var(--line);border-radius:16px;margin-bottom:8px}
+.med.on{border-color:var(--rose);background:var(--soft)}
+.med-top{width:100%;display:flex;align-items:center;gap:10px;padding:11px 12px;background:none;border:0;text-align:left;font-weight:800;font-size:15px}
+.check{width:22px;height:22px;border-radius:7px;border:2px solid var(--soft-2);display:grid;place-items:center;flex:none;background:var(--surface);color:var(--on-rose)}
+.med.on .check{background:var(--rose);border-color:var(--rose)}
+.check svg{width:14px;height:14px;opacity:0}
+.med.on .check svg{opacity:1}
+.med-det{padding:0 12px 12px 44px}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+nav.tabs button{background:none;border:0;padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:800;color:var(--text-3)}
+nav.tabs button[aria-current="page"]{color:var(--rose-d)}
+nav.tabs svg{width:23px;height:23px}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:20px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.view[hidden]{display:none}
+.login{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.login[hidden],.login-box[hidden]{display:none}
+.login-box{width:100%;max-width:360px;text-align:center}
+.login-box .logo{width:100px;height:80px;margin:0 auto 8px;display:block}
+.login-box h1{font-family:var(--serif);font-size:30px;font-weight:700;margin:0 0 4px}
+.login-box p{color:var(--text-2);margin:0 0 20px}
+.login-box input.txt{width:100%;margin-bottom:10px;display:block}
+.login-box .err{text-align:center;margin:0 0 10px}
+.linkbtn{background:none;border:0;color:var(--rose-d);font-weight:700;font-size:14px;margin-top:16px;text-decoration:underline;padding:6px}
+.sync{display:inline-flex;align-items:center;gap:6px}
+.sync i{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.sync.ok i{background:#4CAF7D}
+.sync.off i{background:#E0A030}
+@media (prefers-reduced-motion: reduce){.overlay,.sheet,.toast{transition:none}}
+
+#print{display:none}
+@media print{
+  @page{size:A4;margin:12mm 12mm}
+  :root{padding:0}
+  body{background:#fff;color:#3a1628}
+  body::before,.app,nav.tabs,.overlay,.toast{display:none!important}
+  #print{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+#print{font-family:var(--sans);color:#3a1628;font-size:10px}
+#print h1{font-family:var(--serif);font-size:20px;margin:0}
+#print h2{font-size:13px;margin:14px 0 6px}
+#print .meta{color:#8b5a70;margin:2px 0 10px;font-size:11px}
+.pt{border-collapse:collapse;width:100%;table-layout:fixed}
+.pt th,.pt td{border:1px solid #ebc3d2;padding:1px 2px;text-align:center;height:12.5px;font-size:8.5px;line-height:1}
+.pt th{background:#fde6ee;font-weight:800}
+.pt td.p1{background:#f8c6d7}.pt td.p2{background:#ee8dae}.pt td.p3{background:#de4f7c;color:#fff}
+.pt td.na{background:#f4f0f2}
+.pd{border-collapse:collapse;width:100%}
+.pd th,.pd td{border:1px solid #ebc3d2;padding:4px 5px;text-align:left;vertical-align:top;font-size:9.5px}
+.pd th{background:#fde6ee}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 64 50" aria-hidden="true">
+        <path d="M32 6c-3-4-9-5-13-2-5-1-10 3-10 8-4 2-6 7-4 11-2 4 0 9 4 11 1 5 6 8 11 7 3 3 8 3 12 0 4 3 9 3 12 0 5 1 10-2 11-7 4-2 6-7 4-11 2-4 0-9-4-11 0-5-5-9-10-8-4-3-10-2-13 2z" fill="#F7A8C2" stroke="#D9467A" stroke-width="2.4" stroke-linejoin="round"/>
+        <g fill="none" stroke="#D9467A" stroke-width="2" stroke-linecap="round">
+          <path d="M32 7c-2 4 2 6 0 10"/>
+          <path d="M17 12c4-1 7 2 6 6"/><path d="M47 12c-4-1-7 2-6 6"/>
+          <path d="M10 22c3-1 6 0 7 3"/><path d="M54 22c-3-1-6 0-7 3"/>
+          <path d="M15 35c3-2 6-1 7 2"/><path d="M49 35c-3-2-6-1-7 2"/>
+        </g>
+        <circle cx="26" cy="27" r="2" fill="#5B1E3A"/><circle cx="38" cy="27" r="2" fill="#5B1E3A"/>
+        <path d="M29 31.5q3 2.6 6 0" fill="none" stroke="#5B1E3A" stroke-width="1.8" stroke-linecap="round"/>
+        <ellipse cx="21.5" cy="31" rx="2.6" ry="1.6" fill="#EE6E98" opacity=".7"/><ellipse cx="42.5" cy="31" rx="2.6" ry="1.6" fill="#EE6E98" opacity=".7"/>
+      </svg>
+      <div>
+        <h1>Mis cefaleas</h1>
+        <p><span class="sync" id="sync"><i></i><span id="syncTxt">Conectando…</span></span></p>
+      </div>
+    </div>
+    <div class="monthbar" id="monthbar">
+      <button class="iconbtn" id="prevM" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 id="monthTitle"></h2>
+      <button class="iconbtn" id="nextM" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </header>
+
+  <section class="view" id="v-mes">
+    <div class="wk"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+    <div class="grid" id="cal"></div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--soft-2)"></i>Leve ★</span>
+      <span><i class="sw" style="background:var(--mid)"></i>Moderado ★★</span>
+      <span><i class="sw" style="background:var(--rose)"></i>Severo ★★★</span>
+      <span><i class="adot"></i>Con aura</span>
+      <span><svg width="13" height="13" viewBox="0 0 16 16" style="color:var(--rose-d)"><g transform="rotate(-40 8 8)" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="1.5" y="5" width="13" height="6" rx="3"/><path d="M8 5v6"/></g></svg>Tomé medicación</span>
+    </div>
+    <p class="hint">Tocá un día para cargar cómo fue.</p>
+  </section>
+
+  <section class="view" id="v-resumen" hidden></section>
+
+  <section class="view" id="v-copia" hidden>
+    <div class="card">
+      <h3>Tu cuenta</h3>
+      <p id="acctMail" style="margin-bottom:0"></p>
+      <button class="btn btn-ghost btn-wide" id="logoutBtn">Cerrar sesión</button>
+    </div>
+    <div class="card">
+      <h3>Copia de seguridad</h3>
+      <p>Tus datos se guardan en tu Firebase y también en este celular, así podés cargar aunque no tengas conexión: cuando vuelve, se suben solos. Igual, cada tanto conviene guardar una copia aparte, por ejemplo en una nota o mandándotela por mail.</p>
+      <p class="empty" id="totalDias"></p>
+      <button class="btn btn-main btn-wide" id="bkCopy">Copiar copia de seguridad</button>
+      <p class="okmsg" id="bkMsg" hidden></p>
+      <textarea class="txt" id="bkOut" readonly hidden style="margin-top:10px;font-size:12px;min-height:110px"></textarea>
+    </div>
+    <div class="card">
+      <h3>Restaurar una copia</h3>
+      <p>Pegá acá una copia que hayas guardado. Los días de la copia se suman a los que ya tenés; si un día está en los dos lados, queda el de la copia.</p>
+      <textarea class="txt" id="bkIn" placeholder="Pegá la copia acá"></textarea>
+      <p class="err" id="bkErr" hidden></p>
+      <button class="btn btn-ghost btn-wide" id="bkRestore">Restaurar copia</button>
+    </div>
+    <div class="card">
+      <h3>Tenerla como app</h3>
+      <p style="margin:0">Desde el navegador del celular usá Compartir y después Agregar a pantalla de inicio. Así se abre con un toque, como cualquier app. En iPhone, la primera vez vas a tener que iniciar sesión de nuevo desde el ícono.</p>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs" aria-label="Secciones">
+  <div class="in">
+    <button data-view="mes" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendario</button>
+    <button data-view="resumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg>Resumen</button>
+    <button data-view="copia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Ajustes</button>
+  </div>
+</nav>
+
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h2 id="sheetTitle"></h2>
+      <button class="iconbtn" id="closeSheet" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+    <div class="sheet-foot">
+      <button class="btn btn-ghost" id="delDay">Borrar día</button>
+      <button class="btn btn-main" id="saveDay">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="login" id="login">
+  <div class="login-box" id="bootBox"><div class="logo-slot"></div><p>Cargando…</p></div>
+  <form class="login-box" id="loginForm" novalidate hidden>
+    <div class="logo-slot"></div>
+    <h1>Mis cefaleas</h1>
+    <p>Entrá con tu mail para ver tu registro.</p>
+    <input class="txt" type="email" id="lgMail" placeholder="nombre@mail.com" autocomplete="username" inputmode="email">
+    <input class="txt" type="password" id="lgPass" placeholder="Contraseña" autocomplete="current-password">
+    <p class="err" id="lgErr" hidden></p>
+    <button class="btn btn-main btn-wide" id="lgBtn" type="submit" style="margin-top:4px">Entrar</button>
+    <button class="linkbtn" type="button" id="lgReset">Olvidé mi contraseña</button>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<div id="print"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBv5Y2ENhC-ivb3PPP6nkYaq8qn_UTosN8",
+  authDomain: "micefalea-8043b.firebaseapp.com",
+  databaseURL: "https://micefalea-8043b-default-rtdb.firebaseio.com",
+  projectId: "micefalea-8043b",
+  storageBucket: "micefalea-8043b.firebasestorage.app",
+  messagingSenderId: "139551717843",
+  appId: "1:139551717843:web:64a0f1c29fd548ebd01726"
+};
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const fdb = getDatabase(fbApp);
+
+const LS_KEY = "cefaleas_v2";
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const MES_C = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+const MES_L = ["E","F","M","A","M","J","J","A","S","O","N","D"];
+const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const OPT = {
+  int: [[1,"Leve"],[2,"Moderado"],[3,"Severo"]],
+  dur: [["m1","Menos de 1 h"],["h4","1 a 4 h"],["h12","4 a 12 h"],["dia","Todo el día"],["mas","Más de un día"]],
+  paso: [["sola","Sola"],["med","Con la medicación"],["dormir","Yéndome a dormir"],["no","No se pasó"]],
+  lado: [["izq","Izquierdo"],["der","Derecho"],["ambos","Ambos"],["atras","Atrás (nuca)"],["frente","Frente / ojo"]],
+  tipo: [["late","Late"],["aprieta","Aprieta"],["pincha","Pincha"]],
+  auraTipo: [["hormigueo","Hormigueos"],["visual","Problemas visuales"],["lenguaje","Problemas de lenguaje"]],
+  sint: [["nauseas","Náuseas"],["vomitos","Vómitos"],["luz","Luz molesta"],["ruido","Ruido molesto"]],
+  desenc: [["sueno","Dormí poco"],["estres","Estrés"],["comida","Comida"],["pantallas","Pantallas"]],
+  freno: [["normal","Seguí normal"],["ritmo","Bajé el ritmo"],["pare","Tuve que parar"]],
+  calmo: [["si","Sí"],["poco","Un poco"],["no","No"]]
+};
+const MEDS = [["ibu","Ibuprofeno 600 mg"],["napro","Naproxeno 500 mg"],["ele","Eletriptán 40 mg"]];
+const MULTI = new Set(["lado","tipo","auraTipo","sint","desenc"]);
+const CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+const PILL = '<svg viewBox="0 0 16 16"><g transform="rotate(-40 8 8)" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="5" width="13" height="6" rx="3"/><path d="M8 5v6"/></g></svg>';
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const keyOf = (y,m,d) => `${y}-${pad(m+1)}-${pad(d)}`;
+const daysIn = (y,m) => new Date(y,m+1,0).getDate();
+const stars = n => "★".repeat(n);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const esc = s => String(s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const label = (f,v) => { const o = OPT[f].find(x => String(x[0]) === String(v)); return o ? o[1] : ""; };
+const medName = id => (MEDS.find(m => m[0] === id) || ["",""])[1];
+
+let db = {entries:{}};
+let pending = {};
+let uid = null;
+let online = false;
+let unsubs = [];
+
+function lsRead(){ try{ return JSON.parse(localStorage.getItem(LS_KEY) || "null"); }catch(e){ return null; } }
+function persistLocal(){ try{ localStorage.setItem(LS_KEY, JSON.stringify({uid, entries:db.entries, pending})); }catch(e){} }
+function pendingCount(){ return Object.keys(pending).length; }
+function setSync(){
+  const el = $("sync"), t = $("syncTxt");
+  el.className = "sync";
+  if(!online){ el.classList.add("off"); t.textContent = "Sin conexión, se guarda en el celular"; }
+  else if(pendingCount()){ el.classList.add("off"); t.textContent = "Subiendo cambios…"; }
+  else{ el.classList.add("ok"); t.textContent = "Guardado en la nube"; }
+}
+const entryRef = k => ref(fdb, `users/${uid}/entries/${k}`);
+function pushOne(k){
+  if(!uid || !(k in pending)) return;
+  const val = pending[k], snap = JSON.stringify(val);
+  const p = val === null ? remove(entryRef(k)) : set(entryRef(k), val);
+  p.then(() => {
+    if(k in pending && JSON.stringify(pending[k]) === snap){ delete pending[k]; persistLocal(); setSync(); }
+  }).catch(err => console.error("Firebase", err));
+}
+function putEntry(k, e){ e.ts = Date.now(); db.entries[k] = e; pending[k] = e; persistLocal(); setSync(); pushOne(k); }
+function delEntry(k){ delete db.entries[k]; pending[k] = null; persistLocal(); setSync(); pushOne(k); }
+
+function startSync(user){
+  uid = user.uid;
+  const cache = lsRead();
+  if(cache && cache.uid === uid){ db.entries = cache.entries || {}; pending = cache.pending || {}; }
+  else{ db.entries = {}; pending = {}; }
+  Object.keys(db.entries).forEach(k => db.entries[k] = normalize(db.entries[k]));
+  renderAll(); setSync();
+  unsubs.push(onValue(ref(fdb, ".info/connected"), s => { online = !!s.val(); setSync(); }));
+  unsubs.push(onValue(ref(fdb, `users/${uid}/entries`), snap => {
+    const server = snap.val() || {}, merged = {};
+    Object.keys(server).forEach(k => merged[k] = normalize(server[k]));
+    Object.keys(pending).forEach(k => { if(pending[k] === null) delete merged[k]; else merged[k] = pending[k]; });
+    db.entries = merged; persistLocal(); renderAll(); setSync();
+  }, err => { console.error("Firebase", err); toast("No se pudieron leer tus datos"); }));
+  Object.keys(pending).forEach(pushOne);
+}
+function stopSync(){ unsubs.forEach(u => u()); unsubs = []; uid = null; db = {entries:{}}; pending = {}; online = false; }
+
+const now = new Date();
+const todayKey = keyOf(now.getFullYear(), now.getMonth(), now.getDate());
+let vy = now.getFullYear(), vm = now.getMonth();
+let view = "mes";
+let curKey = null, cur = null;
+
+function blank(){
+  return {int:0,ini:"",dur:"",paso:"",lado:[],tipo:[],aura:false,auraMin:"",auraTipo:[],sint:[],meds:{},desenc:[],freno:"",nota:""};
+}
+function normalize(e){
+  const b = blank();
+  const o = Object.assign(b, JSON.parse(JSON.stringify(e||{})));
+  MULTI.forEach(f => { if(!Array.isArray(o[f])) o[f] = []; });
+  if(!o.meds || typeof o.meds !== "object") o.meds = {};
+  return o;
+}
+
+let toastT;
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+function renderCal(){
+  $("monthTitle").textContent = cap(MESES[vm]) + " " + vy;
+  const off = (new Date(vy,vm,1).getDay() + 6) % 7;
+  let h = "";
+  for(let i=0;i<off;i++) h += '<div class="blank"></div>';
+  for(let d=1; d<=daysIn(vy,vm); d++){
+    const k = keyOf(vy,vm,d), e = db.entries[k];
+    const fut = k > todayKey;
+    let cls = "day" + (k === todayKey ? " today" : "") + (e ? " i" + e.int : "");
+    let marks = "";
+    if(e && e.aura) marks += '<i class="adot"></i>';
+    if(e && e.meds && Object.keys(e.meds).length) marks += PILL;
+    const aria = d + " de " + MESES[vm] + (e ? ", " + label("int", e.int).toLowerCase() : "");
+    h += `<button class="${cls}" data-k="${k}" ${fut ? "disabled" : ""} aria-label="${aria}"><span>${d}</span><span class="stars">${e ? stars(e.int) : ""}</span><span class="marks">${marks}</span></button>`;
+  }
+  $("cal").innerHTML = h;
+}
+
+function monthList(y,m){
+  const p = `${y}-${pad(m+1)}-`;
+  return Object.keys(db.entries).filter(k => k.startsWith(p)).sort().map(k => [k, db.entries[k]]);
+}
+function countRows(list, f){
+  const c = {};
+  list.forEach(([,e]) => {
+    const vals = MULTI.has(f) ? (e[f]||[]) : (e[f] ? [e[f]] : []);
+    vals.forEach(v => c[v] = (c[v]||0) + 1);
+  });
+  const rows = Object.entries(c).sort((a,b) => b[1]-a[1]);
+  if(!rows.length) return '<p class="empty">Sin datos este mes.</p>';
+  return rows.map(([v,n]) => `<div class="row"><span class="l">${esc(label(f,v))}</span><span class="r">${n} ${n===1?"día":"días"}</span></div>`).join("");
+}
+
+function renderSummary(){
+  const list = monthList(vy,vm);
+  const n = list.length;
+  const conMed = list.filter(([,e]) => e.meds && Object.keys(e.meds).length).length;
+  const conAura = list.filter(([,e]) => e.aura).length;
+  const sev = list.filter(([,e]) => e.int === 3).length;
+  const byInt = [1,2,3].map(i => list.filter(([,e]) => e.int === i).length);
+  const colors = ["var(--soft-2)","var(--mid)","var(--rose)"];
+
+  let h = `<div class="stats">
+    <div class="stat"><b>${n}</b><span>${n===1?"día":"días"} con dolor</span></div>
+    <div class="stat"><b>${conMed}</b><span>con medicación</span></div>
+    <div class="stat"><b>${conAura}</b><span>con aura</span></div>
+    <div class="stat"><b>${sev}</b><span>${sev===1?"severo":"severos"}</span></div>
+  </div>`;
+
+  h += `<div class="card"><h3>Intensidad</h3>`;
+  if(n){
+    h += `<div class="bar">${byInt.map((c,i) => c ? `<div style="width:${c/n*100}%;background:${colors[i]}"></div>` : "").join("")}</div>
+      <div class="barleg">${byInt.map((c,i) => `<span><i class="sw" style="background:${colors[i]}"></i>${label("int",i+1)}: ${c}</span>`).join("")}</div>`;
+  } else h += '<p class="empty">Sin dolores cargados este mes.</p>';
+  h += `</div>`;
+
+  h += `<div class="card"><h3>Medicación</h3>`;
+  const medRows = MEDS.map(([id,name]) => {
+    const tomas = list.filter(([,e]) => e.meds && e.meds[id]);
+    if(!tomas.length) return "";
+    const c = {si:0,poco:0,no:0};
+    tomas.forEach(([,e]) => { const v = e.meds[id].calmo; if(c[v] !== undefined) c[v]++; });
+    const det = [c.si ? `se calmó ${c.si}` : "", c.poco ? `un poco ${c.poco}` : "", c.no ? `no ${c.no}` : ""].filter(Boolean).join(", ");
+    return `<div class="row"><span class="l">${name}</span><span class="r">${tomas.length} ${tomas.length===1?"vez":"veces"}${det ? "<br>" + det : ""}</span></div>`;
+  }).join("");
+  h += (medRows || '<p class="empty">Sin medicación este mes.</p>') + `</div>`;
+
+  h += `<div class="card"><h3>Hormigueos, visión o lenguaje</h3>${countRows(list,"auraTipo")}</div>`;
+  h += `<div class="card"><h3>Cómo se me pasó</h3>${countRows(list,"paso")}</div>`;
+  h += `<div class="card"><h3>Dónde me dolió</h3>${countRows(list,"lado")}</div>`;
+  h += `<div class="card"><h3>Posibles desencadenantes</h3>${countRows(list,"desenc")}</div>`;
+  h += `<div class="card"><h3>¿Me frenó el día?</h3>${countRows(list,"freno")}</div>`;
+
+  h += `<div class="card"><h3>Año ${vy}</h3><div class="year"><span></span>${MES_L.map(l => `<span class="h">${l}</span>`).join("")}`;
+  for(let d=1; d<=31; d++){
+    h += `<span class="dl">${d}</span>`;
+    for(let m=0; m<12; m++){
+      if(d > daysIn(vy,m)){ h += '<span class="yc na"></span>'; continue; }
+      const k = keyOf(vy,m,d), e = db.entries[k];
+      h += `<button class="yc${e ? " i" + e.int : ""}" data-k="${k}" ${k > todayKey ? "disabled" : ""} aria-label="${d} de ${MESES[m]}"></button>`;
+    }
+  }
+  h += `</div></div>`;
+
+  h += `<button class="btn btn-main btn-wide" id="printBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="6" rx="1"/></svg>Imprimir o guardar PDF para el médico</button>`;
+  $("v-resumen").innerHTML = h;
+}
+
+function renderCopia(){
+  const n = Object.keys(db.entries).length;
+  $("totalDias").textContent = n ? `Tenés ${n} ${n===1?"día cargado":"días cargados"} en total.` : "Todavía no cargaste ningún día.";
+}
+
+function renderAll(){ renderCal(); renderSummary(); renderCopia(); }
+
+function setView(v){
+  view = v;
+  ["mes","resumen","copia"].forEach(x => $("v-" + x).hidden = x !== v);
+  $("monthbar").hidden = v === "copia";
+  document.querySelectorAll("nav.tabs button").forEach(b => {
+    if(b.dataset.view === v) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
+  });
+  window.scrollTo(0,0);
+}
+
+function chipsHTML(f, cls){
+  return `<div class="chips">${OPT[f].map(([v,l]) => `<button type="button" class="chip ${cls||""}" data-f="${f}" data-v="${v}" aria-pressed="false">${f==="int" ? `<span class="st">${stars(v)}</span>` : ""}${l}</button>`).join("")}</div>`;
+}
+function medHTML([id,name]){
+  return `<div class="med" data-med="${id}">
+    <button type="button" class="med-top" data-medtoggle="${id}" aria-expanded="false"><span class="check">${CHECK}</span>${name}</button>
+    <div class="med-det" hidden>
+      <label class="inline">La tomé a las <input type="time" class="txt" data-medhora="${id}"></label>
+      <div class="inline" style="margin-bottom:7px">¿Se calmó?</div>
+      <div class="chips">${OPT.calmo.map(([v,l]) => `<button type="button" class="chip" data-medcalmo="${id}" data-v="${v}" aria-pressed="false">${l}</button>`).join("")}</div>
+    </div>
+  </div>`;
+}
+$("sheetBody").innerHTML = `
+  <div class="field"><h3>Intensidad</h3>${chipsHTML("int")}<p class="err" id="intErr" hidden>Elegí la intensidad para poder guardar.</p></div>
+  <div class="field"><h3>Hora de inicio</h3><input type="time" class="txt" id="fIni"></div>
+  <div class="field"><h3>Duración</h3>${chipsHTML("dur")}</div>
+  <div class="field"><h3>Cómo se me pasó</h3>${chipsHTML("paso")}</div>
+  <div class="field"><h3>Dónde me dolió <small>podés marcar varios</small></h3>${chipsHTML("lado")}</div>
+  <div class="field"><h3>Cómo era el dolor <small>podés marcar varios</small></h3>${chipsHTML("tipo")}</div>
+  <div class="field"><h3>Aura</h3>
+    <div class="chips"><button type="button" class="chip aura" data-f="aura" data-v="1" aria-pressed="false">Tuve aura</button></div>
+    <div class="sub" id="auraBox" hidden>
+      <label class="inline" style="margin:0">Duró <input type="number" class="txt" id="fAuraMin" inputmode="numeric" min="0" max="600" style="width:88px"> minutos</label>
+    </div>
+  </div>
+  <div class="field"><h3>Hormigueos, visión o lenguaje <small>podés marcar varios</small></h3>${chipsHTML("auraTipo")}</div>
+  <div class="field"><h3>Otros síntomas</h3>${chipsHTML("sint")}</div>
+  <div class="field"><h3>Medicación</h3>${MEDS.map(medHTML).join("")}</div>
+  <div class="field"><h3>Posibles desencadenantes</h3>${chipsHTML("desenc")}</div>
+  <div class="field"><h3>¿Me frenó el día?</h3>${chipsHTML("freno")}</div>
+  <div class="field"><h3>Nota</h3><textarea class="txt" id="fNota" placeholder="Empezó en el trabajo, después de almorzar…"></textarea></div>`;
+
+function syncSheet(){
+  document.querySelectorAll("#sheetBody [data-f]").forEach(b => {
+    const f = b.dataset.f, v = b.dataset.v;
+    let on;
+    if(f === "aura") on = cur.aura;
+    else if(MULTI.has(f)) on = cur[f].includes(v);
+    else on = String(cur[f]) === v;
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  $("auraBox").hidden = !cur.aura;
+  document.querySelectorAll("#sheetBody .med").forEach(card => {
+    const id = card.dataset.med, m = cur.meds[id];
+    card.classList.toggle("on", !!m);
+    card.querySelector(".med-top").setAttribute("aria-expanded", m ? "true" : "false");
+    card.querySelector(".med-det").hidden = !m;
+    card.querySelectorAll("[data-medcalmo]").forEach(b => b.setAttribute("aria-pressed", m && m.calmo === b.dataset.v ? "true" : "false"));
+  });
+}
+
+function openDay(k){
+  curKey = k;
+  const e = db.entries[k];
+  cur = normalize(e);
+  const [y,m,d] = k.split("-").map(Number);
+  $("sheetTitle").textContent = cap(DIAS[new Date(y,m-1,d).getDay()]) + " " + d + " de " + MESES[m-1];
+  $("fIni").value = cur.ini || "";
+  $("fAuraMin").value = cur.auraMin || "";
+  $("fNota").value = cur.nota || "";
+  document.querySelectorAll("#sheetBody [data-medhora]").forEach(i => { const md = cur.meds[i.dataset.medhora]; i.value = md ? (md.hora||"") : ""; });
+  $("delDay").hidden = !e;
+  $("intErr").hidden = true;
+  syncSheet();
+  $("sheetBody").scrollTop = 0;
+  $("overlay").classList.add("open");
+  $("overlay").setAttribute("aria-hidden","false");
+  document.body.style.overflow = "hidden";
+}
+function closeSheet(){
+  $("overlay").classList.remove("open");
+  $("overlay").setAttribute("aria-hidden","true");
+  document.body.style.overflow = "";
+}
+
+$("sheetBody").addEventListener("click", ev => {
+  const c = ev.target.closest("[data-f]");
+  if(c){
+    const f = c.dataset.f;
+    if(f === "aura") cur.aura = !cur.aura;
+    else if(f === "int"){ const v = Number(c.dataset.v); cur.int = cur.int === v ? 0 : v; $("intErr").hidden = true; }
+    else if(MULTI.has(f)){ const v = c.dataset.v, i = cur[f].indexOf(v); if(i >= 0) cur[f].splice(i,1); else cur[f].push(v); }
+    else { const v = c.dataset.v; cur[f] = cur[f] === v ? "" : v; }
+    syncSheet(); return;
+  }
+  const t = ev.target.closest("[data-medtoggle]");
+  if(t){
+    const id = t.dataset.medtoggle;
+    if(cur.meds[id]) delete cur.meds[id];
+    else{
+      const inp = document.querySelector(`[data-medhora="${id}"]`);
+      inp.value = "";
+      cur.meds[id] = {hora:"",calmo:""};
+    }
+    syncSheet(); return;
+  }
+  const mc = ev.target.closest("[data-medcalmo]");
+  if(mc){
+    const id = mc.dataset.medcalmo, v = mc.dataset.v;
+    if(cur.meds[id]) cur.meds[id].calmo = cur.meds[id].calmo === v ? "" : v;
+    syncSheet();
+  }
+});
+$("sheetBody").addEventListener("input", ev => {
+  const el = ev.target;
+  if(el.id === "fIni") cur.ini = el.value;
+  else if(el.id === "fAuraMin") cur.auraMin = el.value;
+  else if(el.id === "fNota") cur.nota = el.value;
+  else if(el.dataset.medhora && cur.meds[el.dataset.medhora]) cur.meds[el.dataset.medhora].hora = el.value;
+});
+
+$("saveDay").addEventListener("click", () => {
+  if(!cur.int){
+    $("intErr").hidden = false;
+    $("sheetBody").scrollTo({top:0, behavior:"smooth"});
+    return;
+  }
+  cur.nota = (cur.nota || "").trim();
+  if(!cur.aura) cur.auraMin = "";
+  putEntry(curKey, cur);
+  closeSheet(); renderAll(); toast("Día guardado");
+});
+$("delDay").addEventListener("click", () => {
+  if(!confirm("¿Borrar lo que cargaste para este día?")) return;
+  delEntry(curKey);
+  closeSheet(); renderAll(); toast("Día borrado");
+});
+$("closeSheet").addEventListener("click", closeSheet);
+$("overlay").addEventListener("click", ev => { if(ev.target === $("overlay")) closeSheet(); });
+document.addEventListener("keydown", ev => { if(ev.key === "Escape" && $("overlay").classList.contains("open")) closeSheet(); });
+
+$("cal").addEventListener("click", ev => { const b = ev.target.closest(".day"); if(b && !b.disabled) openDay(b.dataset.k); });
+$("v-resumen").addEventListener("click", ev => {
+  const y = ev.target.closest(".yc");
+  if(y && y.dataset.k && !y.disabled){ openDay(y.dataset.k); return; }
+  if(ev.target.closest("#printBtn")){ buildPrint(); window.print(); }
+});
+$("prevM").addEventListener("click", () => { vm--; if(vm < 0){ vm = 11; vy--; } renderAll(); });
+$("nextM").addEventListener("click", () => { vm++; if(vm > 11){ vm = 0; vy++; } renderAll(); });
+document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+
+$("bkCopy").addEventListener("click", async () => {
+  const txt = JSON.stringify({app:"mis-cefaleas", version:1, guardado:new Date().toISOString(), entries:db.entries});
+  const out = $("bkOut"), msg = $("bkMsg");
+  let ok = false;
+  try{ await navigator.clipboard.writeText(txt); ok = true; }catch(e){}
+  out.value = txt; out.hidden = false;
+  if(ok){ msg.textContent = "Copia copiada. Pegala en una nota o mandátela por mail."; }
+  else{ out.focus(); out.select(); msg.textContent = "Seleccioná el texto de abajo, copialo y guardalo en una nota."; }
+  msg.hidden = false;
+});
+$("bkRestore").addEventListener("click", () => {
+  const err = $("bkErr");
+  err.hidden = true;
+  const raw = $("bkIn").value.trim();
+  if(!raw){ err.textContent = "Pegá primero una copia en el cuadro."; err.hidden = false; return; }
+  let data;
+  try{ data = JSON.parse(raw); }catch(e){ err.textContent = "Ese texto no es una copia válida. Revisá que esté completa."; err.hidden = false; return; }
+  const entries = data && data.entries;
+  if(!entries || typeof entries !== "object"){ err.textContent = "Ese texto no es una copia de este calendario."; err.hidden = false; return; }
+  const keys = Object.keys(entries).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k));
+  if(!keys.length){ err.textContent = "La copia no tiene días cargados."; err.hidden = false; return; }
+  if(!confirm(`Se van a restaurar ${keys.length} días. ¿Seguir?`)) return;
+  keys.forEach(k => { const e = normalize(entries[k]); if([1,2,3].includes(e.int)) putEntry(k, e); });
+  renderAll(); $("bkIn").value = ""; toast("Copia restaurada");
+});
+$("bkIn").addEventListener("input", () => $("bkErr").hidden = true);
+
+function describe(e){
+  const dolor = [ (e.lado||[]).map(v => label("lado",v)).join(", "), (e.tipo||[]).map(v => label("tipo",v).toLowerCase()).join(", ") ].filter(Boolean).join(" · ");
+  const aura = e.aura ? "Sí" + (e.auraMin ? ` (${e.auraMin} min)` : "") : "No";
+  const sint = [...(e.auraTipo||[]).map(v => label("auraTipo",v)), ...(e.sint||[]).map(v => label("sint",v))].join(", ");
+  const meds = Object.entries(e.meds||{}).map(([id,m]) => medName(id) + (m.hora ? ` ${m.hora}` : "") + (m.calmo ? ` (se calmó: ${label("calmo",m.calmo).toLowerCase()})` : "")).join("<br>");
+  const hora = [e.ini ? "Inicio " + e.ini : "", e.dur ? label("dur",e.dur) : ""].filter(Boolean).join("<br>");
+  const fin = [e.paso ? label("paso",e.paso) : "", e.freno ? label("freno",e.freno) : "", (e.desenc||[]).length ? "Desenc.: " + e.desenc.map(v => label("desenc",v).toLowerCase()).join(", ") : ""].filter(Boolean).join("<br>");
+  return {dolor, aura, sint, meds, hora, fin};
+}
+function buildPrint(){
+  let h = `<h1>Calendario de cefaleas ${vy}</h1><p class="meta">Intensidad: ★ leve · ★★ moderado · ★★★ severo. Impreso el ${now.getDate()} de ${MESES[now.getMonth()]} de ${now.getFullYear()}.</p>`;
+  h += `<table class="pt"><thead><tr><th style="width:24px">Día</th>${MES_C.map(m => `<th>${m}</th>`).join("")}</tr></thead><tbody>`;
+  for(let d=1; d<=31; d++){
+    h += `<tr><th>${d}</th>`;
+    for(let m=0; m<12; m++){
+      if(d > daysIn(vy,m)){ h += '<td class="na"></td>'; continue; }
+      const e = db.entries[keyOf(vy,m,d)];
+      h += e ? `<td class="p${e.int}">${stars(e.int)}</td>` : "<td></td>";
+    }
+    h += "</tr>";
+  }
+  h += "</tbody></table>";
+  const list = monthList(vy,vm);
+  h += `<h2>Detalle de ${MESES[vm]} ${vy}</h2>`;
+  if(!list.length){ h += "<p>Sin dolores cargados este mes.</p>"; }
+  else{
+    const medDays = list.filter(([,e]) => Object.keys(e.meds||{}).length).length;
+    h += `<p class="meta">${list.length} ${list.length===1?"día":"días"} con dolor, ${medDays} con medicación.</p>`;
+    h += `<table class="pd"><thead><tr><th>Fecha</th><th>Intensidad</th><th>Horario</th><th>Dolor</th><th>Aura</th><th>Síntomas</th><th>Medicación</th><th>Evolución</th><th>Nota</th></tr></thead><tbody>`;
+    list.forEach(([k,e]) => {
+      const x = describe(e); const d = Number(k.slice(8));
+      h += `<tr><td>${d}/${vm+1}</td><td>${stars(e.int)} ${label("int",e.int)}</td><td>${x.hora}</td><td>${esc(x.dolor)}</td><td>${esc(x.aura)}</td><td>${esc(x.sint)}</td><td>${x.meds}</td><td>${x.fin}</td><td>${esc(e.nota)}</td></tr>`;
+    });
+    h += "</tbody></table>";
+  }
+  $("print").innerHTML = h;
+}
+window.addEventListener("beforeprint", buildPrint);
+
+document.querySelectorAll(".logo-slot").forEach(s => s.appendChild(document.querySelector(".brand .logo").cloneNode(true)));
+
+const AUTH_ERR = {
+  "auth/invalid-credential": "El mail o la contraseña no coinciden.",
+  "auth/wrong-password": "El mail o la contraseña no coinciden.",
+  "auth/user-not-found": "El mail o la contraseña no coinciden.",
+  "auth/invalid-email": "Revisá el mail, parece que tiene un error.",
+  "auth/missing-password": "Escribí tu contraseña.",
+  "auth/too-many-requests": "Hubo demasiados intentos. Esperá unos minutos y probá de nuevo.",
+  "auth/network-request-failed": "No hay conexión. Conectate a internet para entrar."
+};
+function loginMsg(txt){ $("lgErr").textContent = txt; $("lgErr").hidden = false; }
+
+$("loginForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const mail = $("lgMail").value.trim(), pass = $("lgPass").value;
+  $("lgErr").hidden = true;
+  if(!mail || !pass){ loginMsg("Completá el mail y la contraseña."); return; }
+  const b = $("lgBtn"); b.disabled = true; b.textContent = "Entrando…";
+  try{ await signInWithEmailAndPassword(auth, mail, pass); $("lgPass").value = ""; }
+  catch(e){ loginMsg(AUTH_ERR[e.code] || "No se pudo entrar. Probá de nuevo."); }
+  finally{ b.disabled = false; b.textContent = "Entrar"; }
+});
+$("lgReset").addEventListener("click", async () => {
+  const mail = $("lgMail").value.trim();
+  if(!mail){ loginMsg("Escribí tu mail arriba y tocá de nuevo para recibir el link."); return; }
+  try{ await sendPasswordResetEmail(auth, mail); loginMsg("Te mandamos un mail para cambiar la contraseña."); }
+  catch(e){ loginMsg(AUTH_ERR[e.code] || "No se pudo mandar el mail. Probá de nuevo."); }
+});
+["lgMail","lgPass"].forEach(id => $(id).addEventListener("input", () => $("lgErr").hidden = true));
+
+$("logoutBtn").addEventListener("click", async () => {
+  const n = pendingCount();
+  if(n){ if(!confirm(`Hay ${n} ${n===1?"cambio que todavía no se subió":"cambios que todavía no se subieron"}. Si cerrás sesión se pierden. ¿Salir igual?`)) return; }
+  else if(!confirm("¿Cerrar sesión en este celular?")) return;
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  await signOut(auth);
+});
+
+onAuthStateChanged(auth, user => {
+  if(user){
+    $("acctMail").textContent = "Entraste como " + user.email;
+    if(uid !== user.uid){ stopSync(); startSync(user); setView("mes"); }
+    $("login").hidden = true;
+  } else {
+    closeSheet(); stopSync(); renderAll();
+    $("bootBox").hidden = true; $("loginForm").hidden = false; $("login").hidden = false;
+  }
+});
+
+renderAll();
+setView("mes");
+</script>
+</body>
+</html>
